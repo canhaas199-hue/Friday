@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>FRIDAY UI</title>
+    <style>
+        body {
+            background-color: black;
+            color: #00F0FF;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        #avatar {
+            width: 300px;
+            height: 300px;
+            border: 2px solid #00F0FF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 20px #00F0FF;
+            transition: all 0.5s ease;
+            position: absolute;
+        }
+        .minimized {
+            width: 100px !important;
+            height: 100px !important;
+            font-size: 12px !important;
+            top: 10px !important;
+            left: 10px !important;
+            position: absolute !important;
+            box-shadow: 0 0 10px #00F0FF;
+        }
+        #controls {
+            margin-top: 350px;
+            text-align: center;
+            z-index: 10;
+        }
+        input {
+            background: transparent;
+            border: 1px solid #00F0FF;
+            color: #00F0FF;
+            padding: 10px;
+            width: 250px;
+            border-radius: 5px;
+        }
+        button {
+            background: #00F0FF;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #info-panel {
+            display: none;
+            position: absolute;
+            top: 120px;
+            left: 10px;
+            border: 1px solid #00F0FF;
+            padding: 15px;
+            width: 300px;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="avatar">FRIDAY</div>
+
+    <div id="controls">
+        <p id="status-text">Bitte geben Sie den Grok API-Schlüssel ein, um sich zu authentifizieren.</p>
+        <input type="password" id="api-key" placeholder="Croc API-Schlüssel">
+        <button onclick="authenticate()">Bestätigen</button>
+    </div>
+
+    <div id="info-panel">
+        <h3>System-Informationen</h3>
+        <p id="info-content">Bereit für Befehle.</p>
+    </div>
+
+    <script>
+        const avatar = document.getElementById('avatar');
+        const statusText = document.getElementById('status-text');
+        const controls = document.getElementById('controls');
+        const infoPanel = document.getElementById('info-panel');
+        const infoContent = document.getElementById('info-content');
+
+        // Initialer Gruß
+        window.onload = () => {
+            speak("Hallo Sir, was kann ich für Sie tun?");
+        };
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'de-DE';
+                // Versucht eine passende Stimme zu wählen
+                const voices = window.speechSynthesis.getVoices();
+                utterance.voice = voices.find(v => v.lang.includes('de')) || voices[0];
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.log("Sprachausgabe nicht unterstützt.");
+            }
+        }
+
+        function authenticate() {
+            const key = document.getElementById('api-key').value;
+            if (key.trim() !== "") {
+                statusText.innerText = "Authentifiziert. Wie kann ich Ihnen heute helfen, Sir?";
+                speak("Authentifiziert. Wie kann ich Ihnen heute helfen, Sir?");
+                controls.style.display = 'none';
+                
+                // Avatar minimieren und verschieben
+                avatar.classList.add('minimized');
+                
+                // Info-Panel anzeigen
+                infoPanel.style.display = 'block';
+                
+                // Beispiel für Datenabruf nach kurzer Zeit
+                setTimeout(() => {
+                    fetchWeatherData();
+                }, 2000);
+            } else {
+                alert("Bitte gültigen Schlüssel eingeben.");
+            }
+        }
+
+        async function fetchWeatherData() {
+            // Simulierte Datenabfrage (da kein echter Schlüssel vorliegt)
+            infoContent.innerText = "Standort: Roßdorf, Deutschland.\nWetter: Klar, 5 Grad Celsius.\nSystemstatus: Optimal.";
+            speak("Hier ist die Wetterübersicht für Roßdorf. Es ist klar bei 5 Grad.");
+        }
+    </script>
+</body>
+</html>
